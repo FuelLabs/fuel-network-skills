@@ -1,9 +1,10 @@
 # Sway language reference
 
-Verified against the `FuelLabs/sway` `v0.71.2` sources (parser/AST, std, and
-e2e-tested programs). Defaults at this tag: `new_encoding`, `references` and
-`new_hashing` on; `dynamic_storage` off. Storage syntax lives in
-[storage.md](storage.md); std signatures in [stdlib.md](stdlib.md).
+Verified against the `FuelLabs/sway` `v0.73.1` sources (commit `0801354`;
+parser/AST, std, and e2e-tested programs). Defaults at this tag:
+`new_encoding`, `references` and `new_hashing` on; `str_array_no_padding`
+and `dynamic_storage` off. Storage syntax lives in [storage.md](storage.md);
+std signatures in [stdlib.md](stdlib.md).
 
 ## Declare the program type
 
@@ -66,13 +67,17 @@ configurables cannot be shadowed or shadow.
   wildcard `_`, tuples, enum constructors, struct patterns with renames and
   `..` rest, and or-patterns `|` (also nested:
   `Point { x: 333 | 444, .. }`). **No match guards, no range patterns, no
-  ref patterns** at this tag. A `mut` binder parses but did not compile at
-  `v0.71.2` — bind immutably and shadow into a mutable local inside the arm.
+  ref patterns** at this tag. A `mut` binder parses but does not compile at
+  `v0.73.1` ("Using `mut` in pattern variables is currently not
+  implemented") — bind immutably and shadow into a mutable local inside the
+  arm.
 - Loops: `while cond {}` and `for pat in expr {}`. **There is no `loop`
   keyword.** `for` only iterates values with an `Iterator`-shaped `.iter()`
-  (Vec, Bytes, StorageVec); arrays are not directly iterable — index with
-  `while`. `break`/`continue` work in both; `return expr;` returns early;
-  blocks return their final expression without `;`.
+  (Vec, Bytes, StorageVec, and since `v0.72.0` arrays: `for v in
+  arr.iter() {}`); `for v in arr {}` without `.iter()` is an error, and on
+  older tags arrays must be indexed with `while`. `break`/`continue` work in
+  both; `return expr;` returns early; blocks return their final expression
+  without `;`.
 
 ## Functions, methods, impls
 
@@ -155,7 +160,7 @@ usable in match patterns; `str`-typed consts are unsupported. Configurables
 named values referenced bare — see
 [worked-examples.md](worked-examples.md) for the block syntax.
 
-## Attributes (complete set at v0.71.2)
+## Attributes (complete set at v0.73.1)
 
 | Attribute | Form | Applies to |
 |---|---|---|
@@ -232,6 +237,8 @@ __eq/__gt/__lt/__and/__or/__xor/__lsh/__rsh/__not`,
 `__state_load_word/__state_store_word/__state_load_quad/__state_store_quad/
 __state_clear`, `__log`, `__revert`, `__smo`, `__jmp_mem`,
 `__contract_call/__contract_ret`, `__encode_buffer_*`, `__slice/__elem_at`,
-`__transmute`, `__dbg` (returns its argument; `Debug` trait). Prefer std
+`__transmute`, `__dbg` (returns its argument; `Debug` trait),
+`__mem_repr_eq::<T>("runtime"|"encoding"|"hashing", ...)` (since `v0.72.0`;
+it replaced the removed `__runtime_mem_id`/`__encoding_mem_id`). Prefer std
 wrappers; raw intrinsic use is an audit boundary per
 [sway-authoring.md](sway-authoring.md).

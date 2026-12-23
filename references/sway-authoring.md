@@ -1,8 +1,10 @@
 # Sway authoring
 
-Verified for Sway `v0.71.2`. Inspect the project's compiler pin and versioned
-reference before applying syntax to another release. This module covers how
-to write good Sway; for definitions load the companion references:
+Verified for Sway `v0.73.1` (commit `0801354`); the statements that name
+forc 0.71.2 were observed with that release and are not re-measured. Inspect
+the project's compiler pin and versioned reference before applying syntax to
+another release. This module covers how to write good Sway; for definitions
+load the companion references:
 [sway-language.md](sway-language.md) (syntax, types, traits, attributes),
 [storage.md](storage.md), [stdlib.md](stdlib.md), and
 [fuelvm-assembly.md](fuelvm-assembly.md).
@@ -119,13 +121,16 @@ exact low-level semantics and bounds are independently covered, and do not
 transfer EVM assembly assumptions to FuelVM: words are 64-bit, so narrower
 source integer types shrink neither registers nor artifacts and can add
 conversions. At forc 0.71.2, direct `Output` hash and comparison forms did not
-compile — use explicit output discriminants.
+compile — use explicit output discriminants there. With forc 0.73.1,
+`output_type(i) == Some(Output::Coin)`, `sha256(Output::Coin)` and
+`output_type(i).hash(hasher)` compile.
 
 ## Control experimental features
 
 Read `[project].experimental` from `Forc.toml` and compare it with the pinned
-release. At `v0.71.2`, `new_encoding`, `references` and `new_hashing` were
-default-on; `str_array_no_padding` and `dynamic_storage` were default-off.
+release. At `v0.73.1`, `new_encoding`, `references` and `new_hashing` are
+default-on; `str_array_no_padding` and `dynamic_storage` are default-off, and
+these five are the complete list.
 Do not enable a feature merely because default-branch documentation describes
 it. Treat dynamic storage as experimental unless the selected release and
 deployment policy explicitly support it.

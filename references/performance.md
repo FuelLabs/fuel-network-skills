@@ -1,7 +1,8 @@
 # Performance
 
 Measured figures verified on pinned forc `0.71.2` release builds
-(434-iteration research corpus, 2026-07 snapshot).
+(434-iteration research corpus, 2026-07 snapshot), not re-measured on forc
+`0.73.1`; build profiles and commands checked with forc `0.73.1`.
 Measure the release artifact and final transaction against the target node.
 Never remove authorization, asset validation, overflow checks or reentrancy
 protection to improve a benchmark.
@@ -159,7 +160,7 @@ canonicalized, unreachable for that metric, or hidden by artifact alignment.
 
 ## Benchmark what ships
 
-At Sway `v0.71.2`, debug used `Opt0` and release used `Opt1`, with different
+At Sway `v0.73.1`, debug uses `Opt0` and release uses `Opt1`, with different
 panic/backtrace behavior. Run the standard verification ladder first (see
 [testing-and-debugging.md](testing-and-debugging.md)), then capture release
 measurement output:
@@ -228,11 +229,11 @@ Record for each important operation:
 - latency and contention scenario where relevant.
 
 Set reviewed absolute and percentage CI thresholds. Rebaseline only with an
-explanation of semantic/toolchain changes. At `v0.71.2`, `forc test
---gas-costs` parsed `built-in`, `mainnet`, `testnet` and a file path, but only
-`built-in` was implemented; the other sources failed at runtime. Do not plan
-deterministic CI around a pinned gas-cost file through this flag on that
-release. For network-accurate numbers, query the target node's gas costs and
+explanation of semantic/toolchain changes. At `v0.73.1`, as at `v0.71.2`, `forc test
+--gas-costs` parses `built-in`, `mainnet`, `testnet` and a file path, but only
+`built-in` is implemented; the other sources fail at runtime. Do not plan
+deterministic CI around a pinned gas-cost file through this flag on these
+releases. For network-accurate numbers, query the target node's gas costs and
 compare them in a separate live smoke check.
 
 Optimization loop:

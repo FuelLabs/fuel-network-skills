@@ -1,9 +1,9 @@
 # ABI format, argument encoding, and transaction format
 
-Verified against Sway `v0.71.2` (`fuel-abi-types 0.15.3`), `fuel-tx`/`fuel-vm`
-`v0.66.4`, and `fuel-specs` revision `dd11147`. Where the spec text and the
-implementation disagree, the implementation is stated here and the
-discrepancy noted — the spec repo lags the compiler at this snapshot.
+Verified against Sway `v0.73.1` (commit `0801354`; `fuel-abi-types 0.15.3`),
+`fuel-tx`/`fuel-vm` `v0.66.4`, and `fuel-specs` revision `dd11147`. Where the
+spec text and the implementation disagree, the implementation is stated here
+and the discrepancy noted — the spec repo lags the compiler at this snapshot.
 
 ## ABI JSON format
 
@@ -12,7 +12,7 @@ Top-level keys (camelCase): `programType`
 `concreteTypes`, `metadataTypes`, `functions`, `loggedTypes`,
 `messagesTypes`, `configurables`, `errorCodes`, `panickingCalls`.
 
-- The v0.71.2 compiler stamps `specVersion: "1.2"` and (with default
+- The v0.73.1 compiler stamps `specVersion: "1.2"` and (with default
   `new_encoding`) `encodingVersion: "1"`. The spec document still says
   "current is 1.0" and does not document `errorCodes` (v1.1),
   `panickingCalls` (v1.2), concrete-type `aliasOf`, or configurable

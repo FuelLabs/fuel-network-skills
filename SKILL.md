@@ -5,7 +5,7 @@ description: Use for any task involving Fuel, FuelVM, Sway, Forc, Fuelup, fuels-
 
 # Fuel Network Skills
 
-Last updated: **2026-08-19T19:24:17-04:00** (`America/New_York`).
+Last updated: **2026-12-23T08:45:00-05:00** (`America/New_York`).
 
 ## Verification baseline
 
@@ -16,16 +16,17 @@ differences mean re-verification, not automatic invalidity.
 
 | Component | Verified baseline |
 |---|---|
-| Sway / core Forc / sway-lib-std | `v0.71.2` (commit `aa2e3b1`) |
-| Fuelup (installer/channel mechanics) | commit `8d05e80` (2026-04-07) |
-| fuel-vm / fuel-tx / fuel-asm | `v0.66.4` (from Sway v0.71.2's lockfile) |
+| Sway / core Forc / sway-lib-std | `v0.73.1` (commit `0801354`) |
+| Fuelup (installer/channel mechanics) | `v0.29.0` (commit `8832c98`) |
+| fuel-vm / fuel-tx / fuel-asm | `v0.66.4` (the version in the lockfiles of Sway v0.71.2 and v0.73.1) |
 | fuel-specs | revision `dd11147` |
 | Fuel Core GraphQL schema | `v0.47.1` |
-| Live network channels (mainnet/testnet) | forc `0.70.2` + fuel-core `0.47.1`, snapshot 2026-07-23 |
+| Live network channels (mainnet/testnet) | forc `0.73.1` + fuel-core `0.48.2`, snapshot 2026-12-23 |
+| Forc plugins (`FuelLabs/forc`, in the live channels) | forc-client `0.71.7`, forc-crypto `0.71.2`, forc-node `0.71.4`, forc-wallet `0.16.4`, snapshot 2026-12-23 |
 | fuels-ts | `v0.103.0` |
 | fuels-rs | `v0.77.0` |
-| sway-standards | commit `01f3d2f`, packages `0.8.2` (2026-07-13) |
-| sway-libs | commit `4908619` (2025-11-20), packages `0.26.1`-`0.27.0`, CI pins forc `0.70.2` |
+| sway-standards | tag `v0.11.0` (commit `9972237`, 2026-12-22) |
+| sway-libs | tag `v0.28.0` (commit `862c493`, 2026-12-22), which pairs with sway-standards `v0.11.0` |
 | Optimization evidence corpus | 434 iterations on pinned forc `0.71.2` release builds |
 
 Route Fuel work to the smallest relevant module set and ground version-sensitive
@@ -59,7 +60,7 @@ advice in the project and target network.
 
 | Module | Load for |
 |---|---|
-| [Toolchain and packages](references/toolchain-and-packages.md) | Fuelup, Forc, installation, projects, workspaces, manifests, dependencies, lockfiles, registry, plugins, source builds |
+| [Toolchain and packages](references/toolchain-and-packages.md) | Fuelup, Forc, installation, projects, workspaces, manifests, dependencies, lockfiles, Git-tag library releases, plugins, source builds |
 | [Program architecture](references/program-architecture.md) | Choosing signed UTXOs, predicates, scripts, contracts, libraries, state and concurrency boundaries |
 | [Sway authoring](references/sway-authoring.md) | Writing or refactoring Sway well: ABIs, effects, ownership, low-level isolation, verification |
 | [Sway language](references/sway-language.md) | Language definition: program types, types, control flow, generics, traits, ABIs, modules, attributes, panic/errors, operators, conversions, intrinsics |
