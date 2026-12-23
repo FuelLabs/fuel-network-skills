@@ -1,9 +1,9 @@
 # Contract storage
 
-Verified against Sway `v0.71.2` compiler and std sources. Defaults at this
-tag: `dynamic_storage` **off** (classic 32-byte-slot "quads" model, documented
-here), `new_hashing` **on**. Re-verify on other tags; dynamic storage changes
-APIs, purity attributes and key layouts.
+Verified against Sway `v0.73.1` (commit `0801354`) compiler and std sources.
+Defaults at this tag: `dynamic_storage` **off** (classic 32-byte-slot "quads"
+model, documented here), `new_hashing` **on**. Re-verify on other tags;
+dynamic storage changes APIs, purity attributes and key layouts.
 
 ## Declare storage
 
@@ -36,7 +36,8 @@ a warning and has no effect); the in-block namespace syntax is the real
 mechanism.
 
 Not storable: types containing `raw_ptr` (e.g. `Vec`), `str` slices; arrays
-in storage are unimplemented at this tag. `StorageMap`/`StorageVec`/
+in storage are unimplemented at this tag (the compiler panics instead of
+reporting an error). `StorageMap`/`StorageVec`/
 `StorageString`/`StorageBytes` are zero-sized marker types — they emit no
 initial slots, and nesting like `StorageMap<u64, StorageVec<u8>>` is allowed.
 

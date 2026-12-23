@@ -1,10 +1,11 @@
 # Transactions and wallets
 
-Protocol facts verified against `fuel-tx` `v0.66.4`; measured gas/byte
-figures are forc `0.71.2` research-fixture evidence. Ground transaction
-construction in the target node's chain ID and consensus parameters. SDK
-builders reduce bookkeeping but do not replace review of the final
-transaction.
+Protocol facts verified against `fuel-tx` `v0.66.4`, the version Sway
+`v0.73.1` still locks; measured gas/byte figures are forc `0.71.2`
+research-fixture evidence, not re-measured on forc `0.73.1`. Ground
+transaction construction in the target node's chain ID and consensus
+parameters. SDK builders reduce bookkeeping but do not replace review of the
+final transaction.
 
 - [Model the whole transaction](#model-the-whole-transaction)
 - [Select resources safely](#select-resources-safely)

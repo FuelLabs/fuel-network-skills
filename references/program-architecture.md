@@ -1,7 +1,8 @@
 # Program architecture
 
 Verified against Sway `v0.71.2` and FuelVM specification revision
-`dd11147b8d7f`. Query target-node limits instead of copying numeric constants.
+`dd11147b8d7f`; Sway `v0.73.1` locks the same `fuel-vm` `v0.66.4`. Query
+target-node limits instead of copying numeric constants.
 
 - [Choose the smallest state boundary](#choose-the-smallest-state-boundary)
 - [Use predicates only for complete transaction-local authorization](#use-predicates-only-for-complete-transaction-local-authorization)
@@ -92,7 +93,7 @@ placements:
 - **Hybrid:** use only when a concrete mutable revocation/recovery requirement
   justifies the extra trust/read boundary.
 
-Measured entrypoint tradeoffs on forc 0.71.2:
+Measured entrypoint tradeoffs on forc 0.71.2 (not re-measured on 0.73.1):
 
 - repeating a policy read: +848 gas/+80 B;
 - carrying the full assessed policy into consume: -786 gas/+112 B;

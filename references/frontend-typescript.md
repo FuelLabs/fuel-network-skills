@@ -25,9 +25,11 @@ npx fuels --help
 
 At `v0.103.0`, supported Node engines were `^20 || ^22 || ^24`. A concrete
 compatibility example from that snapshot: fuels-ts `v0.103.0` pinned Fuel Core
-`0.47.1` (matching the live networks) while fuels-rs `v0.77.0` targeted the
-`0.48` family — equal-looking or newest version numbers are not a
-compatibility matrix.
+`0.47.1` (matching the live networks then) while fuels-rs `v0.77.0` targeted
+the `0.48` family — equal-looking or newest version numbers are not a
+compatibility matrix. Since 2026-12-17 the fuelup `mainnet`, `testnet` and
+`latest` channels ship fuel-core `0.48.2`; fuels-ts `v0.103.0` connects to it
+but warns that it supports `0.47.1`.
 
 `npm create fuels`/`pnpm create fuels` can scaffold a full-stack project, but
 inspect generated toolchain, SDK and node pins before adopting it.

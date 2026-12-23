@@ -1,7 +1,8 @@
 # Migrations
 
-Version-specific watch items verified at the 2026-07-23 snapshot; measured
-guard costs are forc `0.71.2` fixture evidence. Treat Sway, core Forc,
+Version-specific watch items verified at the 2026-07-23 snapshot, and the
+`0.71` to `0.73` items against Sway `v0.73.1` on 2026-12-23; measured guard
+costs are forc `0.71.2` fixture evidence. Treat Sway, core Forc,
 independent plugins, Fuel Core, fuels-rs, fuels-ts, libraries, standards and
 network activation as separate release tracks.
 
@@ -10,6 +11,7 @@ network activation as separate release tracks.
 - [Protect state-migration checkpoints](#protect-state-migration-checkpoints)
 - [Read changelogs by affected boundary](#read-changelogs-by-affected-boundary)
 - [Known 070 to 071 watch items](#known-070-to-071-watch-items)
+- [Known 071 to 073 watch items](#known-071-to-073-watch-items)
 - [Define rollout and rollback](#define-rollout-and-rollback)
 
 ## Establish from/to matrices
@@ -136,6 +138,51 @@ SDK watch items at that snapshot:
   transaction request; `addSigners` deprecation.
 - fuels-ts `v0.103.0`: devnet chain-ID change following a breaking Fuel Core
   update, with Fuel Core pinned at `0.47.1`.
+
+Re-resolve changelogs before using these as current facts.
+
+## Known `0.71` to `0.73` watch items
+
+From the release notes of Sway `v0.72.0` (2026-07-27), `v0.72.1`
+(2026-08-28), `v0.73.0` (2026-12-14) and `v0.73.1` (2026-12-15), with the
+Forc items checked on the released forc `0.73.1`:
+
+- Target `v0.73.1`, not `v0.73.0`: `v0.73.0` was only half published (11 of
+  21 crates, no binaries), and `v0.73.1` adds only the version bump and the
+  move to Rust `1.95`. `v0.72.1` lists no breaking change.
+- `v0.72.0` removed the `__runtime_mem_id` and `__encoding_mem_id`
+  intrinsics in favor of `__mem_repr_eq`, and added the associated function
+  `is_hash_trivial` to `std::hash::Hash`. It has no default, so every manual
+  `impl Hash` must add it.
+- `v0.72.0` removed the `--verify-ir` option (the IR is verified after every
+  pass) and stopped printing the IR metadata block; `--ir final print-md`
+  prints it again. Fix build scripts and `verify-ir` keys in build profiles.
+- `v0.73.0` removed `forc publish` and the `forc-publish` plugin
+  (FuelLabs/sway#7765). The forc.pub registry is read-only since 2026-12:
+  versions it has still resolve, and a new release is a Git tag.
+- Move library dependencies from registry versions to Git tags: sway-libs
+  `v0.28.0` and sway-standards `v0.11.0` (2026-12-22) are the first tags
+  since `v0.25.2` / `v0.7.1`, name each other, and require forc `0.73.1`.
+  Take every package of one repository from one tag
+  ([toolchain-and-packages.md](toolchain-and-packages.md#change-dependencies-deliberately)).
+- The implicit `std` comes from Git (`https://github.com/fuellabs/sway` at
+  the tag `v<forc version>`), not from the registry, so the first build with
+  a new forc needs access to GitHub; `FORC_IMPLICIT_STD_GIT` names a mirror.
+- A patch of the implicit `std` moves from `[patch.'forc.pub']` to
+  `[patch.'https://github.com/fuellabs/sway']`, spelled exactly so. With the
+  old key, forc warns and uses the `std` of the release.
+- `Forc.lock` changes on the first build: the `std` entry becomes
+  `git+https://github.com/fuellabs/sway?tag=v0.73.1#<commit>`, and a `path`
+  dependency below a Git dependency becomes a Git entry too. Commit the new
+  lock on its own before any `--locked` build.
+- Packages of one Git repository that depend on each other by `path` are
+  built as one copy when reached through the same URL and reference.
+- Fuelup `v0.29.0` is needed for the channels to install `forc-client` and
+  `forc-node`; it has no `forc-publish` component.
+- On 2026-12-23 the mainnet and testnet channels distributed forc `0.73.1`
+  with Fuel Core `0.48.2`, so the `0.47`/`0.48` split above had closed.
+- A source build of Sway `v0.73.1` uses Rust `1.95.0` from the committed
+  `rust-toolchain.toml`.
 
 Re-resolve changelogs before using these as current facts.
 

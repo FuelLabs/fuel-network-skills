@@ -1,12 +1,13 @@
 # FuelVM assembly and ISA
 
 Verified against `fuel-asm`/`fuel-vm` `v0.66.4` (the exact crates Sway
-`v0.71.2` pins) and the matching `fuel-specs` revision `dd11147`, plus the
-Sway compiler's own asm-block whitelist. This ISA revision is newer than most
-public web docs: it includes NIOP, LQW/LHW/SQW/SHW, JAL, PSHL/PSHH/POPL/POPH,
-ECOP/EPAR, BSIZ/BLDD, ECAL and the SCLR/SRDD/SRDI/SWRD/SWRI/SUPD/SUPI/SPLD
-storage family, and deprecates SRWQ/SWWQ/SCWQ. Re-verify opcode availability
-against the target node's pinned VM before relying on newer instructions.
+`v0.73.1`, commit `0801354`, pins) and the matching `fuel-specs` revision
+`dd11147`, plus the Sway compiler's own asm-block whitelist. This ISA
+revision is newer than most public web docs: it includes NIOP,
+LQW/LHW/SQW/SHW, JAL, PSHL/PSHH/POPL/POPH, ECOP/EPAR, BSIZ/BLDD, ECAL and the
+SCLR/SRDD/SRDI/SWRD/SWRI/SUPD/SUPI/SPLD storage family, and deprecates
+SRWQ/SWWQ/SCWQ. Re-verify opcode availability against the target node's
+pinned VM before relying on newer instructions.
 
 ## Write Sway `asm` blocks correctly
 
@@ -29,19 +30,24 @@ let value = asm(rout, ra: left, rb: right) { // bindings: name[: init_expr]
   errors: `MalformedAsmImmediate`, `Immediate12TooLarge`,
   `UnnecessaryImmediate`, `MissingImmediate`,
   `IncorrectNumberOfAsmRegisters`.
-- **Not accepted in Sway asm blocks** (`UnrecognizedOp`): all jumps/labels
-  (`ji jmp jne jnei jnzi jmpb jmpf jnzb jnzf jneb jnef jal`) — no
-  intra-block control flow; sub-word memory ops `lqw lhw sqw shw`; `niop`,
-  `mldv`; all 128-bit `wd*` wide ops; `pshl pshh popl poph`. The 256-bit
-  `wq*` family IS exposed.
+- **Not accepted in Sway asm blocks**: all jumps/labels (`ji jmp jne jnei
+  jnzi jmpb jmpf jnzb jnzf jneb jnef jal`) and `ret retd rvrt` — no
+  intra-block control flow (`DisallowedControlFlowInstruction`: "Control
+  flow VM instructions are not allowed in assembly blocks"; return or
+  revert from Sway instead). Unknown to the parser (`UnrecognizedOp`):
+  sub-word memory ops `lqw lhw sqw shw`; `niop`, `mldv`; all 128-bit `wd*`
+  wide ops; `pshl pshh popl poph`. The 256-bit `wq*` family IS exposed.
 - Accepted set (lowercase): ALU (`add addi and andi div divi eq exp expi gt
   lt mlog mod modi move movi mroo mul muli noop not or ori sll slli srl
-  srli sub subi xor xori`), `wqcm wqop wqml wqdv wqmd wqam wqmm`, `ret`,
+  srli sub subi xor xori`), `wqcm wqop wqml wqdv wqmd wqam wqmm`,
   memory (`aloc cfe cfei cfs cfsi lb lw mcl mcli mcp mcpi meq sb sw`),
   blockchain (`bal bhei bhsh burn call cb ccp croo csiz bsiz ldc bldd log
-  logd mint retd rvrt smo sclr scwq srw srwq srdd srdi sww swwq swrd swri
-  supd supi spld time tr tro`), crypto (`eck1 ecr1 ed19 k256 s256 ecop
-  epar`), `ecal flag gm gtf`.
+  logd mint smo sclr scwq srw srwq srdd srdi sww swwq swrd swri supd supi
+  spld time tr tro`), crypto (`eck1 ecr1 ed19 k256 s256 ecop epar`),
+  `ecal flag gm gtf`.
+- A register bound with an initializer cannot be written in the block
+  (`InitializedRegisterReassignment`), and reading a register before
+  writing it is an error.
 - Quirks: `aloc size` (destination `$hp` implicit); `cfei/cfe/cfs/cfsi`
   (`$sp` implicit). `asm` cannot appear in `const` evaluation. Prefer
   `__gtf::<T>(index, FIELD_ID)` over raw `gtf`.

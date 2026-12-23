@@ -170,15 +170,15 @@ const SIGNER_PLACEHOLDER =
   '0xa11ce00000000000000000000000000000000000000000000000000000001234';
 
 /**
- * fuel-core is not bundled: the caller points `FUEL_CORE_PATH` at a 0.47.1
- * binary (fuelup keeps one at ~/.fuelup/store/fuel-core-0.47.1/fuel-core).
+ * fuel-core is not bundled: the caller points `FUEL_CORE_PATH` at a 0.48.2
+ * binary (fuelup keeps one at ~/.fuelup/store/fuel-core-0.48.2/fuel-core).
  */
 function resolveFuelCorePath() {
   const configured = process.env.FUEL_CORE_PATH;
   if (!configured) {
     throw new Error(
-      'FUEL_CORE_PATH is not set. Point it at a fuel-core 0.47.1 binary, e.g.\n' +
-        '  export FUEL_CORE_PATH="$HOME/.fuelup/store/fuel-core-0.47.1/fuel-core"'
+      'FUEL_CORE_PATH is not set. Point it at a fuel-core 0.48.2 binary, e.g.\n' +
+        '  export FUEL_CORE_PATH="$HOME/.fuelup/store/fuel-core-0.48.2/fuel-core"'
     );
   }
   if (!fs.existsSync(configured)) {
@@ -227,9 +227,9 @@ function buildPredicate(signerAddress, { quiet = false } = {}) {
   } catch (err) {
     if (err && err.code === 'ENOENT') {
       throw new Error(
-        `could not run "${forc}". Install the pinned toolchain and put it on PATH:\n` +
-          '  fuelup toolchain install latest-0.71.2 && export PATH="$HOME/.fuelup/bin:$PATH"\n' +
-          '(or set FORC_PATH to a forc 0.71.2 binary)'
+        `could not run "${forc}". Put forc 0.73.1 on PATH, for example from the\n` +
+          '`forc-binaries` archive of the Sway v0.73.1 release,\n' +
+          '(or set FORC_PATH to a forc 0.73.1 binary)'
       );
     }
     throw err;
