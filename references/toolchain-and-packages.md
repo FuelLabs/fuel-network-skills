@@ -49,8 +49,8 @@ channel), `fuelup update` (update installed channel toolchains),
 `fuelup self update` / `self uninstall`, `fuelup completions`.
 
 Channels distribute, per `components.toml`: core `forc` with `forc-doc`,
-`forc-fmt`, `forc-lsp`, `forc-debug`, `forc-migrate`, `forc-tx`,
-`forc-publish` (Sway repo); the independently released `forc-crypto`,
+`forc-fmt`, `forc-lsp`, `forc-debug`, `forc-migrate`, `forc-tx` (Sway repo);
+the independently released `forc-crypto`,
 `forc-client` (deploy/run/submit), `forc-node`, `forc-wallet`
 (`FuelLabs/forc` repo); and `fuel-core` plus `fuel-core-keygen`. So the
 network-facing plugin families install through the same channel or
@@ -203,6 +203,12 @@ locked Fuel Core dependencies required that compiler. Do not “fix” a release
 build by updating its lockfile.
 Use the tag's CI/toolchain evidence, then run the release's own tests.
 
-Publish packages or install/update tooling only with explicit authorization.
-Before `forc publish`, inspect the exact package contents, license, namespace,
-version, secrets and local paths.
+`forc publish` and the `forc-publish` plugin exist only up to Sway `v0.72.1`.
+Sway `v0.73.0` removed them (FuelLabs/sway#7765): the forc.pub
+registry no longer accepts packages, and a package is released as a Git tag of
+its repository and imported as a `git` dependency on that tag. The versions
+that the registry has still resolve.
+
+Release packages or install/update tooling only with explicit authorization.
+Before a release, inspect the exact package contents, license, version,
+secrets and local paths.
