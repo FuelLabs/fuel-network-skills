@@ -31,6 +31,15 @@ compatibility matrix. Since 2026-12-17 the fuelup `mainnet`, `testnet` and
 `latest` channels ship fuel-core `0.48.2`; fuels-ts `v0.103.0` connects to it
 but warns that it supports `0.47.1`.
 
+That pairing is not enough for a local node. `launchTestNode` gives the node
+the chain configuration of the SDK, and the one of `v0.103.0` has the gas
+costs table `V4`. fuel-core `0.48` charges storage reads and writes with costs
+that exist only from the table `V7` on, so on such a node every contract call
+that touches storage panics with `GasCostNotDefined`; predicates and calls
+without storage pass. fuels-ts `v0.105.0` ships the table `V7` (seen on
+2026-12-23 with fuel-core `0.48.2`; mainnet and testnet have these costs).
+For local-node tests, pair fuel-core `0.48` with fuels-ts `v0.105.0` or newer.
+
 `npm create fuels`/`pnpm create fuels` can scaffold a full-stack project, but
 inspect generated toolchain, SDK and node pins before adopting it.
 
