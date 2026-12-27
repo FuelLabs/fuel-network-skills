@@ -3,10 +3,12 @@
 This is the compiler's built-in standard library (`sway-lib-std`), implicitly
 available in every program; for the external optional sway-libs packages —
 ownership, pausable, proxy, asset base — see [sway-libs.md](sway-libs.md).
+Since forc `v0.73.0` the implicit `std` is fetched as a Git dependency on
+`https://github.com/fuellabs/sway` at the tag of the forc version.
 
-Verified against `sway-lib-std/src` at Sway `v0.71.2` (commit `aa2e3b1`).
+Verified against `sway-lib-std/src` at Sway `v0.73.1` (commit `0801354`).
 Signatures below are the new-encoding variants, which are in effect on
-`v0.71.x`. Re-verify against the project's pinned tag before use; several
+`v0.73.x`. Re-verify against the project's pinned tag before use; several
 items changed names or return types across recent minors.
 
 ## Use the prelude boundary
@@ -150,8 +152,8 @@ data.
 ## Hash and verify (std::hash, std::crypto)
 
 ```sway
-pub fn sha256<T>(s: T) -> b256 where T: Hash
-pub fn keccak256<T>(s: T) -> b256 where T: Hash
+pub fn sha256<T>(val: T) -> b256 where T: Hash
+pub fn keccak256<T>(val: T) -> b256 where T: Hash
 let mut h = Hasher::new();        // or Hasher::with_capacity(n)
 value.hash(h); h.write_str(s); h.sha256() / h.keccak256()
 ```
@@ -159,6 +161,28 @@ value.hash(h); h.write_str(s); h.sha256() / h.keccak256()
 `Hash` is implemented for integers, `b256`, `u256`, `bool`, `Bytes`, `str`,
 `str[N]`, arrays, tuples to arity 8, `Vec<T>`, `Option<T>`, `Result<T, E>`.
 Wide flat tuples beyond that lack `Hash` — nest or stream via `Hasher`.
+
+Since `v0.72.0` the `Hash` trait has a second required function, so an
+`impl Hash` written for an older std fails with `Functions are missing from
+this trait implementation: is_hash_trivial`:
+
+```sway
+impl Hash for Point {
+    fn is_hash_trivial() -> bool { false }     // `false` is always safe
+    fn hash(self, ref mut state: Hasher) {
+        self.x.hash(state);
+        self.y.hash(state);
+    }
+}
+```
+
+`is_hash_trivial` is an optimization hint: when it returns `true`,
+`sha256`/`keccak256` hash the value's `__size_of::<T>()` in-memory bytes
+directly and never call `hash`. Return `true` only when those bytes are
+exactly what `hash` writes (e.g. a struct of only `u64`/`b256`/`u256`
+fields); a wrong `true` silently yields different digests. `u16`/`u32`,
+padded `bool`/`u8` fields, enums and — with `new_hashing` on — `str`,
+`Bytes`, `Vec` and arrays are not trivial.
 
 `std::ecr` (`ec_recover`, `ec_recover_address`, `ed_verify`) is fully
 deprecated at this tag. Use `std::crypto`:
@@ -228,6 +252,10 @@ the call.
   `are_all_zero()`; `From<b256>`, `TryFrom<Bytes> for b256`.
 - `String` is ASCII-oriented: `from_ascii_str(s: str)`, `as_bytes()`,
   `as_str()`, `len()`; not a general UTF-8 type.
+- `Vec`/`Bytes`/`String::from_moved_raw_slice(slice)` and
+  `String::from_moved_ascii(bytes)` (since `v0.72.0`) take ownership of the
+  buffer instead of copying. Using the moved source afterwards, or passing a
+  slice that does not point to heap memory, is undefined behavior.
 - `Option<T>`: `is_some`, `is_none`, `unwrap`, `unwrap_or`, `ok_or`,
   `expect`. No `map`/`and_then` at this tag. `Result<T,E>`: `is_ok`,
   `is_err`, `unwrap`, `unwrap_or`, `expect`.

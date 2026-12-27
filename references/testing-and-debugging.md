@@ -1,7 +1,8 @@
 # Testing and debugging
 
-Verified for Sway/Forc `v0.71.2`, fuels-ts `v0.103.0` and fuels-rs `v0.77.0`
-on 2026-07-23. Adjust commands to the project pins.
+Forc commands verified with forc `0.73.1` on 2026-12-23; SDK notes verified
+for fuels-ts `v0.103.0` and fuels-rs `v0.77.0` on 2026-07-23. Adjust commands
+to the project pins.
 
 - [Layer the tests](#layer-the-tests)
 - [Run focused Sway tests](#run-focused-sway-tests)
@@ -39,7 +40,7 @@ forc test --release --locked --logs
 forc test --release --locked --reverts --dbgs
 ```
 
-At `v0.71.2`, tests normally ran in parallel with isolated storage. Use
+At `v0.73.1`, tests normally run in parallel with isolated storage. Use
 `--test-threads 1` only to investigate ordering/shared-external-resource
 issues, not to conceal them. Verify combinations such as `--raw-logs --pretty`
 with installed help.
@@ -127,6 +128,12 @@ forc test --locked
 forc build --release --locked
 forc test --release --locked
 ```
+
+`--locked` fails ("lock file did not match manifest") on a `Forc.lock` written
+by a forc older than `0.73.0`: since that release the implicit `std` is a Git
+dependency on `https://github.com/fuellabs/sway` at tag `v<forc version>`, so
+the first build fetches it from GitHub and rewrites the lock. Regenerate the
+lock once without `--locked`, review and commit it, then run the ladder.
 
 Use `scripts/diff_fuel_artifacts.py` to compare ABI, bytecode, storage,
 configurables, IDs/roots and bindings across a change. Exit code `1` is a

@@ -50,7 +50,13 @@ forc submit --help
 ```
 
 Use installed help rather than copying stable documentation flags. Do not
-assume a Sway tag supplies the matching client/node plugin.
+assume a Sway tag supplies the matching client/node plugin: the plugins live
+in the `FuelLabs/forc` repository (`forc-client` provides `forc deploy`,
+`forc run`, `forc submit` and `forc call`), and since 2026-12-17 the fuelup
+`mainnet`, `testnet` and `latest` channels pair forc `0.73.1` with forc-client
+`0.71.7`, forc-node `0.71.4`, forc-wallet `0.16.4` and fuel-core `0.48.2`.
+`forc publish` is removed in Sway `v0.73.0` and the forc.pub registry is
+read-only.
 
 For bytecode above the node's contract-size limit, the protocol-level path
 (verified at `fuel-tx v0.66.4`) is: upload chunks as Blob transactions

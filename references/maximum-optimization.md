@@ -1,7 +1,8 @@
 # Maximum optimization
 
-Measured figures verified on pinned forc `0.71.2` release builds; VM
-immediate/trap semantics verified at `fuel-vm` `v0.66.4`.
+Measured figures verified on pinned forc `0.71.2` release builds, not
+re-measured on forc `0.73.1`; VM immediate/trap semantics verified at
+`fuel-vm` `v0.66.4`, the version Sway `v0.73.1` still locks.
 Load this module only when the user explicitly asks for maximum gas reduction,
 minimum bytecode, raw FuelVM assembly, compiler/codegen exploration, or accepts
 lower readability for a measured hot path. For ordinary implementation, use

@@ -1,8 +1,10 @@
 # Native assets and standards
 
 Verified against Sway `v0.71.2`, `sway-libs` release material and the public
-Sway standards repositories as of 2026-07-23. Re-resolve implementations and
-tags before adoption.
+Sway standards repositories as of 2026-07-23; the standards and library
+catalog and how to depend on them were re-checked against `sway-standards`
+`v0.11.0` and `sway-libs` `v0.28.0` with forc `0.73.1` on 2026-12-23.
+Re-resolve implementations and tags before adoption.
 
 ## Model assets natively
 
@@ -66,9 +68,25 @@ interface supplies a secure implementation. Keep the two catalogs distinct:
   ownership, admin, pausable, reentrancy, upgradability and related utilities.
   Review the exact pinned implementation, configuration and audit scope.
   Verified API signatures, their fixed storage slots and the
-  library/toolchain compatibility rule (the newest release can trail the
-  newest compiler by several breaking Forc minors) are in
+  library/toolchain compatibility rule (each release tag declares the oldest
+  forc that builds it, and an older forc refuses) are in
   [sway-libs.md](sway-libs.md).
+
+Depend on both as Git dependencies pinned to a release tag, one package per
+standard or library, not through the forc.pub registry or `forc add <pkg>`
+(the registry is read-only since 2026-12):
+
+```toml
+[dependencies]
+src20 = { git = "https://github.com/FuelLabs/sway-standards", tag = "v0.11.0" }
+ownership = { git = "https://github.com/FuelLabs/sway-libs", tag = "v0.28.0" }
+```
+
+`sway-standards` `v0.11.0` and `sway-libs` `v0.28.0` are a pair that name
+each other and both require forc `0.73.1` or newer. Take all standards from
+one tag and all libraries from the tag paired with it; mixing tags of one
+repository gives the project two copies of a package, and forc `0.73.1` does
+not warn about it.
 
 For proxies or external code, namespace storage, document the implementation
 resolution rule, protect upgrade authority, validate code identity, and design

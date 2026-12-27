@@ -1,8 +1,9 @@
 # Worked examples
 
-Complete programs verified against the Sway `v0.71.2` repository. Every example
-below except the transaction-binding predicate is taken from a CI-built example
-(`examples/` workspace) or an e2e-tested program
+Complete programs verified against the Sway `v0.73.1` repository and built
+with the released `forc 0.73.1`. Every example below except the
+transaction-binding predicate is taken from a CI-built example (`examples/`
+workspace) or an e2e-tested program
 (`test/src/e2e_vm_tests/test_programs/should_pass/`) at that tag — cited per
 example. The transaction-binding predicate is composed here rather than sourced
 upstream, and is instead backed by the fixture checked in at
@@ -178,9 +179,11 @@ this coin's own asset must *exist* and must return to the predicate
 root, so the signature authorizes paying the consideration rather than
 burning the remainder, displacing it to another asset's change, or
 draining the coin. The block below is byte-identical to a source file
-that compiles clean under the pinned toolchain (`forc build --release`
-with `forc 0.71.2`, no warnings). It was also executed against a local
-fuel-core 0.47.1 through fuels-ts `v0.103.0`, with only the `SIGNER`
+that compiles clean (`forc build --release`, no warnings) with
+`forc 0.73.1` and, before it, `forc 0.71.2`; the predicate root differs
+per compiler. It was also executed against a local fuel-core through
+fuels-ts `v0.103.0` (the `forc 0.73.1` build on fuel-core 0.48.2, the
+`forc 0.71.2` build on fuel-core 0.47.1), with only the `SIGNER`
 placeholder substituted for a test key's address and every other byte
 unchanged: a fully signed spend was accepted and paid the recipient.
 Truncated, oversized and garbage predicate data, a missing or off-by-one
@@ -478,8 +481,8 @@ Verification notes:
 - Predicate estimation is not acceptance. `estimatePredicates` — and the
   estimation `assembleTx` performs — meters gas for a predicate that
   returns `false` exactly as it does for one that returns `true`: on
-  fuel-core 0.47.1 deliberately failing predicates still estimated
-  successfully. Only dry run and submission enforce the predicate, so a
+  fuel-core 0.47.1 and 0.48.2 deliberately failing predicates still
+  estimated successfully. Only dry run and submission enforce the predicate, so a
   passing `estimatePredicates` must never be read as "the predicate
   accepts"; [transactions-and-wallets.md](transactions-and-wallets.md)
   shows the signed dry-run gate that does decide it.
@@ -491,7 +494,7 @@ Verification notes:
 
 Source: `examples/upgradeable_proxy/` (CI-built). The original example
 carries a `#[namespace(...)]` attribute that is unknown (inert, warning-only)
-at `v0.71.2` — use an in-block storage namespace instead, as below:
+at `v0.73.1` — use an in-block storage namespace instead, as below:
 
 ```sway
 contract;
@@ -545,7 +548,10 @@ fn test_fails() {
     assert_eq(6 * 6, 42);
 }
 
-#[test(should_revert = "18446744073709486084")] // FAILED_ASSERT_SIGNAL
+// The expected code is the signal of the failing call: `assert_eq`
+// reverts with FAILED_ASSERT_EQ_SIGNAL (0xffff_ffff_ffff_0003), `assert`
+// with FAILED_ASSERT_SIGNAL (..._0004, 18446744073709486084).
+#[test(should_revert = "18446744073709486083")]
 fn test_fails_with_code() {
     assert_eq(6 * 6, 42);
 }
@@ -585,3 +591,14 @@ callee = { path = "../callee" }
 gets isolated storage; run `forc test --logs --reverts` to decode output. Run
 the release profile too before shipping
 ([testing-and-debugging.md](testing-and-debugging.md)).
+
+`forc test` deploys a contract dependency only when it is built as a member of
+the same workspace. Run the multi-contract test from a workspace root whose
+`Forc.toml` lists both packages (`[workspace]` with
+`members = ["caller", "callee"]`, as the upstream `examples/` workspace does);
+with `forc 0.73.1`, `forc test` inside `caller/` alone compiles but the call
+into `callee` reverts with code `0`.
+
+The book's own snippet pairs `assert_eq` with the code `18446744073709486084`
+(`FAILED_ASSERT_SIGNAL`); that test fails with `forc 0.73.1`, because the
+actual revert code is `ffffffffffff0003`.

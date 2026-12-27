@@ -1,11 +1,11 @@
 # SRC interface signatures
 
-Verified against a local `FuelLabs/sway-standards` checkout, commit `01f3d2f`
-(2026-07-13), package version `0.8.2`. Interfaces are stable by design, but
-re-check the pinned tag before implementation, and check library/compiler
-compatibility per [assets-and-standards.md](assets-and-standards.md). Use this
-module for exact signatures; use assets-and-standards for design and security
-policy.
+Verified against `FuelLabs/sway-standards` tag `v0.11.0` (2026-12-22, commit
+`9972237`), read from the tagged source and compiled with forc `0.73.1`.
+Interfaces are stable by design, but re-check the pinned tag before
+implementation, and check library/compiler compatibility per
+[assets-and-standards.md](assets-and-standards.md). Use this module for exact
+signatures; use assets-and-standards for design and security policy.
 
 ## Catalog
 
@@ -14,15 +14,29 @@ SRC-7, SRC-10, SRC-11, SRC-12, SRC-14, SRC-15, SRC-16, SRC-17, SRC-20.
 Documentation-only standards (no package): SRC-2 inline documentation, SRC-8
 bridged-asset metadata, SRC-9 metadata keys, SRC-13 soulbound address.
 
-Add a standard as a dependency and import it:
+Add a standard as a Git dependency in `Forc.toml`, pinned to the release tag,
+and import it by package name:
 
-```sh
-forc add src20
+```toml
+[dependencies]
+src20 = { git = "https://github.com/FuelLabs/sway-standards", tag = "v0.11.0" }
 ```
 
 ```sway
 use src20::SRC20;
 ```
+
+Take every standard from the same tag, and sway-libs libraries from the
+paired sway-libs tag `v0.28.0` ([sway-libs.md](sway-libs.md)): the two tags
+name each other (`src17` takes `merkle` from sway-libs `v0.28.0`; the libs
+take the standards from `v0.11.0`), and mixing two tags of one repository
+gives a project two copies of a package without a forc `0.73.1` warning.
+Every package declares `forc-version = "0.73.1"`, so an older forc refuses to
+build the tag. `v0.11.0` is the first Git tag since `v0.7.1`; in between, the
+standards were published per package to the forc.pub registry (`0.8.2` to
+`0.10.0`, the `version` fields still in the tagged manifests). The registry is
+read-only since 2026-12 and `forc publish` is removed in Sway `v0.73.0`, so do
+not start new work from `forc add <pkg>` or a registry version.
 
 ## SRC-20 native asset
 
@@ -137,6 +151,10 @@ abi SRC7 {
 
 SRC-7 is onchain (queryable by other contracts); event:
 `SetMetadataEvent { asset, metadata: Option<Metadata>, key, sender }`.
+`Metadata` carries the variant accessors `as_string()`/`is_string()`,
+`as_u64()`/`is_u64()` (the `Int` variant), `as_bytes()`/`is_bytes()` and
+`as_b256()`/`is_b256()`; they moved here from the sway-libs `asset` library
+(src7 `0.8.3`), so they need only `use src7::Metadata;`.
 SRC-9 (documentation-only) standardizes the key strings used with SRC-7.
 
 SRC-15 is offchain/stateless: no ABI, only events reusing SRC-7's `Metadata`:
@@ -235,12 +253,33 @@ only when present): `name`, `version`, `chain_id: u256`,
 `\x19\x01 ++ domain_hash ++ struct_hash` with Keccak256.
 
 ```sway
+pub enum Encoding {
+    SRC16: (),
+    EIP712: (),
+}
+
+pub enum Domain {
+    SRC16Domain: SRC16Domain,
+    EIP712Domain: EIP712Domain,
+}
+
 abi SRC16 {
     fn domain_separator_hash(encoding: Encoding) -> b256;
     fn data_type_hash(encoding: Encoding) -> b256;
     fn domain_separator(encoding: Encoding) -> Domain;
 }
 ```
+
+`EIP712Domain` is the Ethereum-side separator with the same optional fields;
+both are built with `new(name, version, chain_id, verifying_contract, salt)`
+(every argument an `Option`; fields are private) and `EIP712Domain::new`
+zeroes the first 12 bytes of `verifying_contract` to an EVM address.
+`Domain::domain_hash()` dispatches to the wrapped separator. Typed data
+implements `SRC16Encode` (`type_hash(encoding)`, `struct_hash(self, encoding)`)
+and gets `encode(self, domain: Domain) -> b256`; `DataEncoder` supplies the
+per-field `encode_*` helpers. This is the API of the EIP-712 rework released
+in `v0.11.0`: it hashes without the standard library's length prefix, so
+hashes differ from the pre-rework implementation.
 
 ## SRC-17 naming verification
 
@@ -251,5 +290,9 @@ abi SRC17 {
 }
 ```
 
-`SRC17Proof` is `AltBn128Proof([u8; 288])` or `SparseMerkleProof`; ownership of
-a name is represented by an asset.
+`SRC17Proof` is `AltBn128Proof([u8; 288])` or `SparseMerkleProof` (an alias of
+`merkle::sparse::Proof` from sway-libs); ownership of a name is represented by
+an asset. The error is `SRC17VerificationError::VerificationFailed`; event:
+`SRC17NameEvent { name, resolver, asset, metadata: Option<Bytes> }`. ABI
+encoding of these types is compiler-generated since `v0.11.0` (the standard's
+hand-written `AbiEncode`/`AbiDecode` impls are gone).

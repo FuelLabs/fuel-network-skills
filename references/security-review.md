@@ -1,9 +1,9 @@
 # Fuel and Sway security review
 
-Measured gas/byte figures verified on forc `0.71.2` research fixtures;
-incident and audit references are dated primary records. Freeze the exact
-commit, toolchain, SDK/node matrix, target chain and release artifacts before
-reviewing. Promote a historical pattern only when a human finding identifies
+Measured gas/byte figures verified on forc `0.71.2` research fixtures (not
+re-measured on forc `0.73.1`); incident and audit references are dated
+primary records. Freeze the exact commit, toolchain, SDK/node matrix, target
+chain and release artifacts before reviewing. Promote a historical pattern only when a human finding identifies
 pre-fix behavior and final code corrects it; bots, CI, tests, mocks, intent,
 generated summaries and empty approvals do not establish a production defect
 or fix. Record none without that chain, re-review late semantic changes, and

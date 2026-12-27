@@ -1,22 +1,39 @@
 # sway-libs implementation libraries
 
-These are external optional packages from `FuelLabs/sway-libs` that you
-`forc add` and that version independently of the compiler; for the built-in
-`std::` library see [stdlib.md](stdlib.md).
+These are external optional packages from `FuelLabs/sway-libs` that you add
+as Git dependencies and that version independently of the compiler; for the
+built-in `std::` library see [stdlib.md](stdlib.md).
 
-Verified against a local `FuelLabs/sway-libs` checkout, commit `4908619`
-(2025-11-20), per-library packages `0.26.1`-`0.27.0` depending on
-`sway-standards 0.8.2`. Its CI pins forc `0.70.2` + fuel-core `0.47.1` — the
-live network toolchain, one minor behind this skill's `v0.71.2` reference
-baseline, and no supported `v0.71.x` compatibility matrix was established at
-the snapshot. Select the library tag whose pinned forc matches the project
-toolchain, compile under that exact toolchain, and review upstream packaging
-changes (per-library packages) before upgrading. These are audited-scope
+Verified against `FuelLabs/sway-libs` tag `v0.28.0` (2026-12-22, commit
+`862c493`), read from the tagged source and compiled with forc `0.73.1`. The
+libraries take the standards from `sway-standards` tag `v0.11.0`. Its
+`fuel-toolchain.toml` names forc `0.73.1` + fuel-core `0.48.2` for build and
+CI, and every package declares `forc-version = "0.73.1"`, so an older forc
+refuses to build the tag. Compile under the project's exact toolchain and
+review upstream changes before upgrading. These are audited-scope
 implementations, not standards — the interfaces live in
 [src-interfaces.md](src-interfaces.md).
 
-Each library is its own package (`forc add ownership`) imported by package
-name (`use ownership::only_owner;`). Two storage conventions coexist:
+Each library is its own package, added to `Forc.toml` by release tag and
+imported by package name (`use ownership::only_owner;`):
+
+```toml
+[dependencies]
+ownership = { git = "https://github.com/FuelLabs/sway-libs", tag = "v0.28.0" }
+```
+
+Take every library from one tag and every standard from the paired
+`sway-standards` tag `v0.11.0`: the two tags name each other, and two tags of
+one repository in one project give two copies of a package (forc `0.73.1`
+does not warn). `v0.28.0` is the first Git tag since `v0.25.2`, which was a
+single `sway_libs` package (`use sway_libs::ownership::*`). In between, the
+libraries were published per package to the forc.pub registry (`0.26.1` to
+`0.27.0`, the `version` fields still in the tagged manifests); the registry is
+read-only since 2026-12 and `forc publish` is removed in Sway `v0.73.0`, so do
+not start new work from `forc add <pkg>`. The registry versions still resolve
+for forc `0.68.7` to `0.72.1`, for a project that cannot move to `0.73.1`.
+
+Two storage conventions coexist:
 
 - **Fixed hardcoded slots** (ownership, pausable, admin, upgradability):
   state lives at constant `b256` keys *outside* the contract's `storage {}`
@@ -50,7 +67,9 @@ mixed-input-owner transactions revert rather than fail closed.
 ## admin
 
 Admins stored individually at `sha256(("admin", identity.bits()))`; requires
-the ownership library (mutations are `only_owner`-gated).
+the ownership library (mutations are `only_owner`-gated). `admin` builds on
+the `ownership` and `src5` of the same tags, so the owner it checks is the one
+your contract's `ownership` calls set.
 
 ```sway
 #[storage(read, write)] pub fn add_admin(new_admin: Identity)
@@ -95,6 +114,7 @@ internals:
 #[storage(read)]  pub fn require_not_paused()   // PauseError::Paused
 ```
 
+`_pause`/`_unpause` log `PauseEvent`/`UnpauseEvent` (`pausable::events`).
 The library provides no access control — gate `pause`/`unpause` with
 ownership/admin yourself, and specify the pause operation matrix per
 [security-review.md](security-review.md).
@@ -148,7 +168,11 @@ The wrappers emit the standard events for you (`TotalSupplyEvent` on
 mint/burn, `SetNameEvent`/`SetSymbolEvent`/`SetDecimalsEvent`/
 `SetMetadataEvent` on setters) but do not authorize callers — add access
 control at your ABI layer, and keep `_burn` behind a `#[payable]` method
-that validates the forwarded asset and amount.
+that validates the forwarded asset and amount. `_set_metadata` rejects empty
+`String`/`Bytes` values (`SetMetadataError`). `Metadata` and its
+`as_<type>()`/`is_<type>()` accessors come from the SRC-7 standard
+(`use src7::Metadata;`); `asset` no longer defines those methods itself, so
+code written against the `0.26.x` packages must not import them from `asset`.
 
 ## upgradability (SRC-14 internals)
 
@@ -177,7 +201,7 @@ pub type ContractConfigurables = Vec<(u64, Vec<u8>)>;   // (offset, bytes)
 pub fn compute_bytecode_root(ref mut bytecode: Vec<u8>, configurables: Option<ContractConfigurables>) -> BytecodeRoot
 pub fn compute_predicate_address(ref mut bytecode: Vec<u8>, configurables: Option<ContractConfigurables>) -> Address
 pub fn predicate_address_from_root(bytecode_root: BytecodeRoot) -> Address
-pub fn swap_configurables(ref mut bytecode: Vec<u8>, configurables: ContractConfigurables)
+pub fn swap_configurables(ref mut bytecode: Vec<u8>, configurables: ContractConfigurables) -> Vec<u8>
 pub fn verify_contract_bytecode(contract_id: ContractId, ref mut bytecode: Vec<u8>, configurables: Option<ContractConfigurables>)  // reverts on mismatch
 pub fn verify_predicate_address(predicate_id: Address, ref mut bytecode: Vec<u8>, configurables: Option<ContractConfigurables>)
 ```
@@ -189,12 +213,16 @@ factories use to validate child contracts.
 
 ## merkle
 
-Binary tree (`merkle::binary`):
+Binary tree (`merkle::binary`; the shared types and `node_digest` are
+imported from `merkle::common`):
 
 ```sway
+// merkle::common
 pub type ProofSet = Vec<b256>;  pub type MerkleRoot = b256;
-pub fn leaf_digest(data: b256) -> b256
 pub fn node_digest(left: b256, right: b256) -> b256
+
+// merkle::binary
+pub fn leaf_digest(data: b256) -> b256
 pub fn process_proof(key: u64, merkle_leaf: b256, num_leaves: u64, proof: ProofSet) -> MerkleRoot
 pub fn verify_proof(key: u64, merkle_leaf: b256, merkle_root: MerkleRoot, num_leaves: u64, proof: ProofSet) -> bool
 ```
@@ -202,15 +230,21 @@ pub fn verify_proof(key: u64, merkle_leaf: b256, merkle_root: MerkleRoot, num_le
 Sparse tree (`merkle::sparse`, used by SRC-17): `MerkleTreeKey = b256`;
 `InclusionProof` with `verify(root, key, leaf_data)`/`verify_hash`,
 `root(...)`/`root_from_hash(...)`; `ExclusionProof`/`ExclusionLeaf` for
-non-membership. Leaf/node digests are domain-separated — do not substitute
-plain `sha256` when reproducing roots off-chain.
+non-membership; `Proof` is the enum over both (`Inclusion`/`Exclusion`) that
+SRC-17 aliases as `SparseMerkleProof`. Leaf/node digests are
+domain-separated — do not substitute plain `sha256` when reproducing roots
+off-chain.
 
 ## queue, signed_int, big_int
 
 - `Queue<T>`: `new`, `enqueue`, `dequeue() -> Option<T>`, `peek()`, `len`,
   `is_empty` — heap-backed FIFO; unbounded growth cautions from
   [performance.md](performance.md) apply.
-- `signed_int`: `I8`-`I256` two's-complement-style wrappers over unsigned
-  primitives with checked ops and error enums; Sway itself has no signed
-  primitives ([sway-language.md](sway-language.md)).
+- `signed_int`: `I8`-`I256` wrappers over unsigned primitives, one module
+  per type (`use signed_int::i64::I64;`). The encoding is offset, not two's
+  complement: the value is `underlying` minus 2^(bits-1), so `underlying()`
+  of zero is the midpoint, not `0`. Arithmetic operators are implemented;
+  division by zero reverts with `Error::ZeroDivisor` only while
+  `panic_on_unsafe_math_enabled()`. Sway itself has no signed primitives
+  ([sway-language.md](sway-language.md)).
 - `big_int`: `BigUint` arbitrary-precision unsigned integer.

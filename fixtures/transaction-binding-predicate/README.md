@@ -17,9 +17,15 @@ drift apart. The `forc` and Node steps below are deeper and manual — they are
 
 ## (a) Compile the predicate
 
-Pinned toolchain: `forc 0.71.2` (install with
-`fuelup toolchain install latest-0.71.2 && fuelup default latest-0.71.2`, then
-`export PATH="$HOME/.fuelup/bin:$PATH"`).
+Verified toolchains: `forc 0.73.1` (what the fuelup `latest`, `testnet` and
+`mainnet` channels ship since 2026-12-17; then
+`export PATH="$HOME/.fuelup/bin:$PATH"`) and, originally, `forc 0.71.2`.
+
+The checked-in `Forc.lock` files were written by `forc 0.73.1`. From
+`forc 0.73.0` on, the implicit `std` is a Git dependency on
+`https://github.com/fuellabs/sway` at tag `v<forc version>`, so the first build
+fetches it from GitHub. A `--locked` build needs `forc 0.73.1`: another forc
+has another `std` and rewrites `Forc.lock`.
 
 ```sh
 cd predicate
@@ -27,15 +33,17 @@ forc build --release
 cat out/release/predicate_fixture-bin-root
 ```
 
-Expected: a clean build with no warnings, and the predicate root
+Expected: a clean build with no warnings, and the predicate root of the
+compiler used
 
 ```text
-0xe73420b2544c0e825a0241115fbc8095e1a6b08b38803f3b5e65b1d7f712a1c1
+forc 0.73.1  0x0587594c963747cb77b1ebab267e64c461c0e88b6d439ab982f9f4132e854e72
+forc 0.71.2  0xe73420b2544c0e825a0241115fbc8095e1a6b08b38803f3b5e65b1d7f712a1c1
 ```
 
-That root is the placeholder-`SIGNER` build. Substituting a real signer address
-changes the bytecode and therefore the root — as it must, since the signer is
-baked into the predicate's identity.
+Those roots are the placeholder-`SIGNER` build. Substituting a real signer
+address changes the bytecode and therefore the root — as it must, since the
+signer is baked into the predicate's identity.
 
 ## (b) Check the encoding length
 
@@ -57,23 +65,27 @@ Prerequisites:
 
 - Node.js 20 or newer (`fuels@0.103.0` declares `^20 || ^22 || ^24`; newer
   majors run but npm prints an `EBADENGINE` warning).
-- `forc 0.71.2` on `PATH` (or `FORC_PATH` pointing at it) — the harness builds
-  the predicate itself.
-- `fuel-core 0.47.1`, located through `FUEL_CORE_PATH`. Fuelup keeps one at
-  `~/.fuelup/store/fuel-core-0.47.1/fuel-core`. The harness errors out with
-  that hint if the variable is unset.
+- `forc 0.73.1` or `forc 0.71.2` on `PATH` (or `FORC_PATH` pointing at it) —
+  the harness builds the predicate itself.
+- `fuel-core`, located through `FUEL_CORE_PATH`: `0.48.2` with `forc 0.73.1`,
+  `0.47.1` with `forc 0.71.2` (the two pairs the suite was run on). Fuelup
+  keeps it at `~/.fuelup/store/fuel-core-<version>/fuel-core`. The harness
+  errors out if the variable is unset; its hints name the `0.48.2`/`0.73.1`
+  pair.
 
 ```sh
 cd harness
 npm ci
 export PATH="$HOME/.fuelup/bin:$PATH"
-export FUEL_CORE_PATH="$HOME/.fuelup/store/fuel-core-0.47.1/fuel-core"
+export FUEL_CORE_PATH="$HOME/.fuelup/store/fuel-core-0.48.2/fuel-core"
 node run.js            # full tier 2-6 matrix
 node probe-estimate.js # two focused probes
 ```
 
 `npm ci` installs exactly `fuels@0.103.0` from the checked-in
-`package-lock.json`; nothing else is a direct dependency.
+`package-lock.json`; nothing else is a direct dependency. Against fuel-core
+`0.48.2` it logs that the SDK supports `0.47.1`; every check passes all the
+same (24/24 in `run.js`, 3/3 in `probe-estimate.js`).
 
 Both scripts are assertions, not printouts: **each exits 0 only when every
 expected outcome held, and 1 otherwise** (a failed or unexpectedly accepted

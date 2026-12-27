@@ -1,7 +1,9 @@
 # Source, version and documentation policy
 
-Verified research snapshot: 2026-07-23. This file explains how to determine
-current behavior; it does not freeze its snapshot as permanently current.
+Verified research snapshot: 2026-07-23; the baseline facts and the
+versioned-docs routes were rechecked on 2026-12-23. This file explains how to
+determine current behavior; it does not freeze its snapshot as permanently
+current.
 
 - [Rank evidence](#rank-evidence)
 - [Keep baselines separate](#keep-baselines-separate)
@@ -27,27 +29,45 @@ Use sources in this order:
 Use `scripts/resolve_fuel_versions.py` for live channel/release facts.
 
 Version-pinned Sway documentation is published per tag at
-`https://fuellabs.github.io/sway/<tag>/book/` (for example `v0.71.2`); the
-unversioned `/sway/latest/book/` route did not resolve at the snapshot, so
-name the tag explicitly.
+`https://fuellabs.github.io/sway/<tag>/book/` (for example `v0.73.1`). The
+unversioned `/sway/latest/` route did not resolve on 2026-07-23; on
+2026-12-23 it redirected to `v0.73.1`. It names no version, so name the tag
+explicitly.
 
 ## Keep baselines separate
 
-At the snapshot:
+On 2026-07-23:
 
 - Live mainnet and testnet both distributed core Forc `0.70.2` and Fuel Core
   `0.47.1`.
 - The newest upstream Sway release was `v0.71.2`.
 - Client/node/crypto/wallet Forc plugins had independent releases.
 
-These facts illustrate the split; rerun the resolver before repeating them as
-current. Name advice as project-pinned, network-distributed, upstream-release,
-nightly/experimental or historical.
+On 2026-12-23:
+
+- Live mainnet, `latest` (the same file as mainnet) and testnet all
+  distributed core Forc `0.73.1` and Fuel Core `0.48.2`, in channels dated
+  2026-12-17.
+- The newest upstream Sway release was `v0.73.1` (2026-12-15); `v0.73.0`
+  (2026-12-14) was only half published, with no binaries. The newest Fuel
+  Core release was `v0.48.5`, ahead of the channels.
+- The channels held forc-client `0.71.7`, forc-crypto `0.71.2`, forc-node
+  `0.71.4` and forc-wallet `0.16.4`, each released by itself from
+  `FuelLabs/forc`.
+- sway-standards `v0.11.0` and sway-libs `v0.28.0` (2026-12-22) were Git
+  tags; the forc.pub registry was read-only.
+
+The compiler in the channels and the newest release were the same on the
+second date and one minor apart on the first. These facts illustrate the
+split; rerun the resolver before repeating them as current. Name advice as
+project-pinned, network-distributed, upstream-release, nightly/experimental
+or historical.
 
 ## Known misleading public freshness claims
 
 These surfaces were rechecked on 2026-07-23 and are dated evidence, not a
-standing map; revalidate a row before relying on it.
+standing map; revalidate a row before relying on it. They were not
+rechecked on 2026-12-23.
 
 | ID | Surface | Freshness contradiction | Priority |
 |---|---|---|---|
